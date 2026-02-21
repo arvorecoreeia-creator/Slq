@@ -1,0 +1,1544 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎮 Mini Jogos da Turma!</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fff9f0;
+    --yellow: #FFD93D;
+    --orange: #FF6B35;
+    --pink: #FF6B9D;
+    --blue: #4CC9F0;
+    --green: #06D6A0;
+    --purple: #845EC2;
+    --red: #EF233C;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  .deco {
+    position: fixed; font-size: 2rem; opacity: 0.13;
+    animation: floatDeco 6s ease-in-out infinite;
+    pointer-events: none; z-index: 0; user-select: none;
+  }
+  @keyframes floatDeco {
+    0%,100%{transform:translateY(0) rotate(0deg);}
+    50%{transform:translateY(-20px) rotate(10deg);}
+  }
+
+  h1.logo {
+    font-family: 'Fredoka One', cursive;
+    text-align: center;
+    font-size: 2.8rem;
+    color: var(--orange);
+    text-shadow: 4px 4px 0 #ffd93d, 7px 7px 0 #ff6b9d;
+    padding: 28px 20px 8px;
+    letter-spacing: 2px;
+    position: relative; z-index: 1;
+    animation: bounceIn 0.6s ease;
+  }
+  .subtitle {
+    text-align: center; color: var(--purple);
+    font-size: 1.15rem; font-weight: 700;
+    margin-bottom: 24px; position: relative; z-index: 1;
+  }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ===== GRADE SELECT ===== */
+  .grade-container {
+    max-width: 860px; margin: 0 auto;
+    padding: 0 20px 60px;
+    position: relative; z-index: 1;
+  }
+  .grade-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+  }
+  .grade-card {
+    border-radius: 24px;
+    padding: 28px 20px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+    border: 4px solid rgba(0,0,0,0.1);
+    text-align: center;
+  }
+  .grade-card:hover { transform: translateY(-6px) scale(1.03); }
+  .grade-card:active { transform: translateY(0) scale(0.98); }
+  .grade-card.g1 { background: linear-gradient(135deg,#FFD93D,#FF6B35); box-shadow: 0 6px 0 #d44a10; }
+  .grade-card.g2 { background: linear-gradient(135deg,#FF6B9D,#c0392b); box-shadow: 0 6px 0 #8e1b1b; }
+  .grade-card.g3 { background: linear-gradient(135deg,#06D6A0,#1CB0F6); box-shadow: 0 6px 0 #0988bf; }
+  .grade-card.g4 { background: linear-gradient(135deg,#845EC2,#4CC9F0); box-shadow: 0 6px 0 #2a9fd4; }
+  .grade-card.g5 { background: linear-gradient(135deg,#FF6B35,#845EC2); box-shadow: 0 6px 0 #5a3da0; }
+  .grade-emoji { font-size: 3.2rem; display: block; margin-bottom: 10px; animation: bounce 2s infinite; }
+  .grade-title { font-family:'Fredoka One',cursive; font-size:1.7rem; color:white; text-shadow:2px 2px 0 rgba(0,0,0,0.18); margin-bottom:6px; }
+  .grade-desc { color:rgba(255,255,255,0.9); font-weight:600; font-size:0.88rem; line-height:1.4; }
+  .grade-tag {
+    position:absolute; top:14px; right:14px;
+    background:rgba(255,255,255,0.28); border-radius:10px;
+    padding:3px 10px; font-size:0.75rem; font-weight:800; color:white;
+  }
+
+  /* ===== LOBBY ===== */
+  .selected-grade-banner {
+    text-align:center; margin-bottom:16px;
+    position:relative; z-index:1;
+  }
+  .grade-pill {
+    display:inline-flex; align-items:center; gap:8px;
+    background:white; border-radius:20px; padding:8px 20px;
+    border:3px solid var(--yellow); font-weight:800;
+    color:var(--purple); font-size:1rem;
+    box-shadow: 0 4px 0 var(--yellow);
+  }
+  .change-grade-btn {
+    background:none; border:none; color:var(--orange);
+    font-weight:800; font-size:0.85rem; cursor:pointer;
+    text-decoration:underline; padding:0;
+  }
+  #lobby {
+    max-width: 900px; margin: 0 auto;
+    padding: 0 20px 60px;
+    position: relative; z-index: 1;
+  }
+  .game-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 24px; margin-top: 10px;
+  }
+  .game-card {
+    border-radius: 24px; padding: 30px 24px; cursor: pointer;
+    position: relative; overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+    border: 4px solid rgba(0,0,0,0.12);
+  }
+  .game-card:hover { transform: translateY(-6px) scale(1.02); }
+  .game-card.math { background: linear-gradient(135deg,#FFD93D,#FF6B35); box-shadow: 0 6px 0 #e05520; }
+  .game-card.story { background: linear-gradient(135deg,#4CC9F0,#845EC2); box-shadow: 0 6px 0 #5a3da0; }
+  .game-card.cats { background: linear-gradient(135deg,#FF6B9D,#FF6B35); box-shadow: 0 6px 0 #c04010; }
+  .card-emoji { font-size:4rem; display:block; margin-bottom:12px; animation:bounce 2s infinite; }
+  .card-title { font-family:'Fredoka One',cursive; font-size:1.8rem; color:white; text-shadow:2px 2px 0 rgba(0,0,0,0.2); margin-bottom:8px; }
+  .card-desc { color:rgba(255,255,255,0.9); font-weight:600; font-size:0.95rem; line-height:1.5; }
+  .card-badge { position:absolute; top:16px; right:16px; background:rgba(255,255,255,0.3); border-radius:12px; padding:4px 10px; font-size:0.8rem; font-weight:800; color:white; }
+
+  /* ===== SETUP ===== */
+  .setup-container { max-width:600px; margin:0 auto; padding:20px; position:relative; z-index:1; }
+  .setup-box { background:white; border-radius:28px; padding:36px; border:4px solid #FFD93D; box-shadow:0 8px 0 #FFD93D, 0 12px 0 rgba(0,0,0,0.08); }
+  .setup-title { font-family:'Fredoka One',cursive; font-size:1.9rem; color:var(--orange); text-align:center; margin-bottom:24px; }
+  .setup-label { font-weight:800; color:var(--purple); font-size:1rem; margin-bottom:10px; display:block; }
+  .op-grid { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:24px; }
+  .op-btn {
+    width:64px; height:64px; border-radius:16px; border:3px solid transparent;
+    font-size:1.6rem; font-weight:800; cursor:pointer; background:#f3f3f3;
+    transition:all 0.15s; font-family:'Fredoka One',cursive;
+  }
+  .op-btn:hover { transform:scale(1.1); }
+  .op-btn.selected { border-color:var(--orange); background:#FFD93D; box-shadow:0 4px 0 var(--orange); transform:scale(1.05); }
+  .op-btn:disabled, .op-btn.locked { opacity:0.3; pointer-events:none; cursor:not-allowed; }
+
+  .qty-row { display:flex; align-items:center; gap:14px; margin-bottom:24px; }
+  .qty-btn {
+    width:48px; height:48px; border-radius:14px; border:none;
+    background:var(--orange); color:white; font-size:1.6rem; font-weight:800;
+    cursor:pointer; box-shadow:0 4px 0 #c04010; transition:all 0.15s;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .qty-btn:hover { transform:scale(1.1); }
+  .qty-btn:active { transform:translateY(2px); box-shadow:0 2px 0 #c04010; }
+  .qty-display { font-family:'Fredoka One',cursive; font-size:2rem; color:var(--purple); min-width:50px; text-align:center; }
+
+  .grade-info-box {
+    background: linear-gradient(135deg,#fff0fa,#f0f4ff);
+    border-radius:16px; padding:14px 18px; margin-bottom:24px;
+    border:3px solid var(--yellow); display:flex; align-items:center; gap:12px;
+  }
+  .grade-info-icon { font-size:2rem; }
+  .grade-info-text { font-size:0.9rem; font-weight:700; color:#555; line-height:1.5; }
+  .grade-info-text strong { color:var(--purple); }
+
+  .big-btn {
+    width:100%; padding:18px; border-radius:20px; border:none;
+    font-family:'Fredoka One',cursive; font-size:1.5rem;
+    cursor:pointer; transition:all 0.15s; letter-spacing:1px;
+  }
+  .big-btn.green { background:var(--green); color:white; box-shadow:0 6px 0 #04a077; }
+  .big-btn.green:hover { transform:translateY(-3px); box-shadow:0 9px 0 #04a077; }
+  .big-btn.green:active { transform:translateY(2px); box-shadow:0 3px 0 #04a077; }
+  .big-btn.purple { background:var(--purple); color:white; box-shadow:0 6px 0 #5a3da0; }
+  .big-btn.purple:hover { transform:translateY(-3px); box-shadow:0 9px 0 #5a3da0; }
+  .big-btn.orange { background:var(--orange); color:white; box-shadow:0 6px 0 #c04010; }
+  .big-btn.orange:hover { transform:translateY(-3px); box-shadow:0 9px 0 #c04010; }
+
+  .back-btn {
+    display:inline-flex; align-items:center; gap:6px;
+    background:none; border:3px solid var(--purple);
+    color:var(--purple); border-radius:14px; padding:8px 18px;
+    font-family:'Nunito',sans-serif; font-weight:800; font-size:1rem;
+    cursor:pointer; margin-bottom:20px; transition:all 0.15s;
+  }
+  .back-btn:hover { background:var(--purple); color:white; }
+
+  /* ===== GAME ===== */
+  .game-container { max-width:680px; margin:0 auto; padding:20px; position:relative; z-index:1; }
+  .progress-bar-wrap { background:#e0e0e0; border-radius:20px; height:16px; margin-bottom:24px; overflow:hidden; border:3px solid rgba(0,0,0,0.08); }
+  .progress-bar-fill { height:100%; background:linear-gradient(90deg,var(--green),var(--blue)); border-radius:20px; transition:width 0.5s ease; }
+  .question-card { background:white; border-radius:28px; padding:36px 32px; border:4px solid var(--blue); box-shadow:0 8px 0 var(--blue); text-align:center; margin-bottom:24px; }
+  .question-counter { font-weight:800; color:var(--blue); font-size:0.85rem; margin-bottom:14px; text-transform:uppercase; letter-spacing:2px; }
+  .question-text { font-family:'Fredoka One',cursive; font-size:1.9rem; color:#333; margin-bottom:8px; line-height:1.3; }
+  .math-display { display:flex; align-items:center; justify-content:center; gap:16px; margin:12px 0; }
+  .math-num { font-family:'Fredoka One',cursive; font-size:3.2rem; color:var(--orange); }
+  .math-op { font-family:'Fredoka One',cursive; font-size:2.8rem; color:var(--purple); }
+  .math-eq { font-family:'Fredoka One',cursive; font-size:2.8rem; color:#aaa; }
+  .math-q { font-family:'Fredoka One',cursive; font-size:3.2rem; color:#d0d0d0; }
+  .choices-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:18px; }
+  .choice-btn {
+    padding:16px; border-radius:18px; border:3px solid #e0e0e0; background:white;
+    font-family:'Nunito',sans-serif; font-weight:800; font-size:1.05rem; color:#444;
+    cursor:pointer; transition:all 0.15s; line-height:1.3;
+  }
+  .choice-btn:hover { border-color:var(--blue); background:#e8f9ff; transform:scale(1.03); }
+  .choice-btn.correct { background:#c8ffe8; border-color:var(--green); color:#008055; }
+  .choice-btn.wrong { background:#ffe0e0; border-color:var(--red); color:var(--red); }
+  .feedback-msg { font-family:'Fredoka One',cursive; font-size:1.4rem; text-align:center; padding:14px; border-radius:16px; margin-bottom:14px; animation:popIn 0.3s ease; }
+  .feedback-msg.right { background:#c8ffe8; color:#008055; }
+  .feedback-msg.wrong { background:#ffe0e0; color:var(--red); }
+  .next-btn { width:100%; padding:16px; border-radius:18px; border:none; background:var(--blue); color:white; font-family:'Fredoka One',cursive; font-size:1.4rem; cursor:pointer; box-shadow:0 5px 0 #2a9fd4; transition:all 0.15s; }
+  .next-btn:hover { transform:translateY(-3px); box-shadow:0 8px 0 #2a9fd4; }
+
+  /* ===== RESULT ===== */
+  .result-container { max-width:560px; margin:0 auto; padding:20px; text-align:center; position:relative; z-index:1; }
+  .result-box { background:white; border-radius:28px; padding:40px; border:4px solid var(--yellow); box-shadow:0 8px 0 var(--yellow); }
+  .result-emoji { font-size:5rem; margin-bottom:16px; animation:spin 0.6s ease; display:block; }
+  .result-title { font-family:'Fredoka One',cursive; font-size:2.4rem; color:var(--orange); margin-bottom:10px; }
+  .score-big { font-family:'Fredoka One',cursive; font-size:4rem; color:var(--purple); margin-bottom:8px; }
+  .stars-row { font-size:2.5rem; margin-bottom:20px; letter-spacing:6px; }
+  .result-msg { font-weight:700; color:#666; margin-bottom:28px; font-size:1.05rem; }
+  .result-btns { display:flex; gap:14px; }
+  .result-btns .big-btn { flex:1; }
+
+  .confetti-piece { position:fixed; width:10px; height:10px; top:-20px; animation:fall linear forwards; border-radius:2px; z-index:999; pointer-events:none; }
+
+  @keyframes bounce { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-8px);} }
+  @keyframes bounceIn { from{transform:scale(0.6);opacity:0;} to{transform:scale(1);opacity:1;} }
+  @keyframes popIn { from{transform:scale(0.7);opacity:0;} to{transform:scale(1);opacity:1;} }
+  @keyframes spin { from{transform:rotate(-30deg) scale(0.5);opacity:0;} to{transform:rotate(0) scale(1);opacity:1;} }
+  @keyframes fall { to{transform:translateY(110vh) rotate(720deg);opacity:0;} }
+
+  @media(max-width:480px){
+    h1.logo{font-size:2rem;}
+    .question-text{font-size:1.4rem;}
+    .math-num{font-size:2.4rem;}
+    .score-big{font-size:3rem;}
+    .setup-box{padding:24px 18px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- Floating decos -->
+<div class="deco" style="left:5%;top:15%;animation-delay:0s">⭐</div>
+<div class="deco" style="left:90%;top:10%;animation-delay:1s">🌈</div>
+<div class="deco" style="left:15%;top:75%;animation-delay:2s">🎈</div>
+<div class="deco" style="left:80%;top:70%;animation-delay:0.5s">🌟</div>
+<div class="deco" style="left:50%;top:5%;animation-delay:1.5s">🎉</div>
+<div class="deco" style="left:3%;top:45%;animation-delay:3s">🦋</div>
+<div class="deco" style="left:95%;top:45%;animation-delay:2.5s">🍎</div>
+
+<!-- ===== ESCOLHA A SÉRIE ===== -->
+<div id="screen-grade" class="screen active">
+  <h1 class="logo">🎮 Mini Jogos!</h1>
+  <p class="subtitle">Qual é a sua série na escola? 🏫</p>
+  <div class="grade-container">
+    <div class="grade-grid">
+      <div class="grade-card g1" onclick="selectGrade(1)">
+        <span class="grade-tag">1º Ano</span>
+        <span class="grade-emoji">🐣</span>
+        <div class="grade-title">1º Ano</div>
+        <div class="grade-desc">Números até 20, somar e subtrair simples!</div>
+      </div>
+      <div class="grade-card g2" onclick="selectGrade(2)">
+        <span class="grade-tag">2º Ano</span>
+        <span class="grade-emoji">🐥</span>
+        <div class="grade-title">2º Ano</div>
+        <div class="grade-desc">Números até 50, adição e subtração!</div>
+      </div>
+      <div class="grade-card g3" onclick="selectGrade(3)">
+        <span class="grade-tag">3º Ano</span>
+        <span class="grade-emoji">🐤</span>
+        <div class="grade-title">3º Ano</div>
+        <div class="grade-desc">Multiplicação, divisão e probleminhas!</div>
+      </div>
+      <div class="grade-card g4" onclick="selectGrade(4)">
+        <span class="grade-tag">4º Ano</span>
+        <span class="grade-emoji">🦅</span>
+        <div class="grade-title">4º Ano</div>
+        <div class="grade-desc">Operações maiores e desafios mais difíceis!</div>
+      </div>
+      <div class="grade-card g5" onclick="selectGrade(5)">
+        <span class="grade-tag">5º Ano</span>
+        <span class="grade-emoji">🚀</span>
+        <div class="grade-title">5º Ano</div>
+        <div class="grade-desc">Problemas complexos, expert em matemática!</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== LOBBY ===== -->
+<div id="screen-lobby" class="screen">
+  <h1 class="logo">🎮 Mini Jogos!</h1>
+  <div class="selected-grade-banner">
+    <div class="grade-pill">
+      <span id="lobby-grade-icon">🐣</span>
+      <span id="lobby-grade-label">1º Ano</span>
+      <button class="change-grade-btn" onclick="goGradeSelect()">✏️ Trocar série</button>
+    </div>
+  </div>
+  <p class="subtitle">Escolha um jogo 👇</p>
+  <div id="lobby">
+    <div class="game-grid">
+      <div class="game-card math" onclick="openSetup('math')">
+        <span class="card-emoji">🔢</span>
+        <div class="card-badge">Mini Jogo 1</div>
+        <div class="card-title">Contas de Matemática</div>
+        <div class="card-desc">Resolva operações e treine seu cérebro!</div>
+      </div>
+      <div class="game-card story" onclick="openSetup('story')">
+        <span class="card-emoji">📖</span>
+        <div class="card-badge">Mini Jogo 2</div>
+        <div class="card-title">Problemas de História</div>
+        <div class="card-desc">Resolva probleminhas com histórias e personagens!</div>
+      </div>
+      <div class="game-card cats" onclick="openSetup('cats')">
+        <span class="card-emoji" style="animation-delay:0.3s">🐱</span>
+        <div class="card-badge">Mini Jogo 3</div>
+        <div class="card-title">Ajude os Gatinhos!</div>
+        <div class="card-desc">Cada nível tem um gatinho diferente para você ajudar com as contas!</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SETUP MATEMÁTICA ===== -->
+<div id="screen-math-setup" class="screen">
+  <h1 class="logo">🔢 Contas!</h1>
+  <div class="setup-container">
+    <button class="back-btn" onclick="goLobby()">← Voltar</button>
+    <div class="setup-box">
+      <div class="setup-title">⚙️ Configure seu jogo</div>
+      <div class="grade-info-box">
+        <span class="grade-info-icon" id="math-setup-icon">🐣</span>
+        <div class="grade-info-text">
+          Modo <strong id="math-setup-grade">1º Ano</strong> ativado!<br>
+          <span id="math-setup-desc">Números de 1 a 20, contas simples 🎈</span>
+        </div>
+      </div>
+      <span class="setup-label">Quantas contas você quer fazer?</span>
+      <div class="qty-row">
+        <button class="qty-btn" onclick="changeQty(-1,'qty-display')">−</button>
+        <div class="qty-display" id="qty-display">10</div>
+        <button class="qty-btn" onclick="changeQty(1,'qty-display')">+</button>
+      </div>
+      <span class="setup-label">Quais operações? (pode escolher várias!)</span>
+      <div class="op-grid" id="math-ops-grid">
+        <button class="op-btn" data-op="+" onclick="toggleOp(this)">+</button>
+        <button class="op-btn" data-op="-" onclick="toggleOp(this)">−</button>
+        <button class="op-btn" data-op="*" onclick="toggleOp(this)" id="op-mult">×</button>
+        <button class="op-btn" data-op="/" onclick="toggleOp(this)" id="op-div">÷</button>
+      </div>
+      <button class="big-btn green" onclick="startMathGame()">🚀 Começar!</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SETUP HISTÓRIA ===== -->
+<div id="screen-story-setup" class="screen">
+  <h1 class="logo">📖 Histórias!</h1>
+  <div class="setup-container">
+    <button class="back-btn" onclick="goLobby()">← Voltar</button>
+    <div class="setup-box" style="border-color:var(--blue);box-shadow:0 8px 0 var(--blue)">
+      <div class="setup-title" style="color:var(--purple)">⚙️ Configure seu jogo</div>
+      <div class="grade-info-box">
+        <span class="grade-info-icon" id="story-setup-icon">🐣</span>
+        <div class="grade-info-text">
+          Modo <strong id="story-setup-grade">1º Ano</strong> ativado!<br>
+          <span id="story-setup-desc">Histórias fáceis com números pequenos 🎈</span>
+        </div>
+      </div>
+      <span class="setup-label">Quantos problemas você quer resolver?</span>
+      <div class="qty-row">
+        <button class="qty-btn" onclick="changeQty(-1,'qty-display-story')">−</button>
+        <div class="qty-display" id="qty-display-story">8</div>
+        <button class="qty-btn" onclick="changeQty(1,'qty-display-story')">+</button>
+      </div>
+      <button class="big-btn green" onclick="startStoryGame()">🚀 Começar!</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TELA DO JOGO ===== -->
+<div id="screen-game" class="screen">
+  <div class="game-container">
+    <button class="back-btn" onclick="goLobby()">← Sair</button>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="prog-bar" style="width:0%"></div>
+    </div>
+    <div class="question-card">
+      <div class="question-counter" id="q-counter">Pergunta 1 de 10</div>
+      <div id="q-content"></div>
+    </div>
+    <div id="feedback-area"></div>
+    <button class="next-btn" id="next-btn" onclick="nextQuestion()" style="display:none">Próxima ➜</button>
+  </div>
+</div>
+
+<!-- ===== SETUP GATINHOS ===== -->
+<div id="screen-cats-setup" class="screen">
+  <h1 class="logo">🐱 Gatinhos!</h1>
+  <div class="setup-container">
+    <button class="back-btn" onclick="goLobby()">← Voltar</button>
+    <div class="setup-box" style="border-color:#FF6B9D;box-shadow:0 8px 0 #FF6B9D">
+      <div class="setup-title" style="color:#FF6B9D">⚙️ Configure seu jogo</div>
+      <div class="grade-info-box" style="border-color:#FF6B9D">
+        <span class="grade-info-icon" id="cats-setup-icon">🐣</span>
+        <div class="grade-info-text">
+          Modo <strong id="cats-setup-grade">1º Ano</strong> ativado!<br>
+          <span id="cats-setup-desc">Ajude gatinhos com contas simples 🐱</span>
+        </div>
+      </div>
+      <span class="setup-label">Quantas contas por nível?</span>
+      <div class="qty-row">
+        <button class="qty-btn" style="background:#FF6B9D;box-shadow:0 4px 0 #c0396e" onclick="changeQty(-1,'cats-qty-display')">−</button>
+        <div class="qty-display" id="cats-qty-display">5</div>
+        <button class="qty-btn" style="background:#FF6B9D;box-shadow:0 4px 0 #c0396e" onclick="changeQty(1,'cats-qty-display')">+</button>
+      </div>
+      <span class="setup-label">Qual tipo de conta?</span>
+      <div class="op-grid" id="cats-ops-grid">
+        <button class="op-btn cats-op" data-op="+" onclick="toggleCatOp(this)">+</button>
+        <button class="op-btn cats-op" data-op="-" onclick="toggleCatOp(this)">−</button>
+        <button class="op-btn cats-op" data-op="*" onclick="toggleCatOp(this)" id="cats-op-mult">×</button>
+        <button class="op-btn cats-op" data-op="/" onclick="toggleCatOp(this)" id="cats-op-div">÷</button>
+      </div>
+      <button class="big-btn" style="background:#FF6B9D;color:white;box-shadow:0 6px 0 #c0396e" onclick="startCatsGame()">🐾 Ajudar os Gatinhos!</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== JOGO DOS GATINHOS ===== -->
+<div id="screen-cats" class="screen">
+  <div class="cats-game-wrap">
+
+    <!-- Level transition overlay -->
+    <div id="level-transition" class="level-transition" style="display:none">
+      <div class="level-trans-box">
+        <div class="level-trans-cat" id="trans-cat"></div>
+        <div class="level-trans-title" id="trans-title">Nível Completo!</div>
+        <div class="level-trans-msg" id="trans-msg">Próximo gatinho...</div>
+        <button class="level-trans-btn" id="trans-btn" onclick="startNextCatLevel()">Vamos lá! 🐾</button>
+      </div>
+    </div>
+
+    <!-- Victory overlay -->
+    <div id="cats-victory" class="level-transition" style="display:none">
+      <div class="level-trans-box victory-box">
+        <div style="font-size:4rem;margin-bottom:10px">🏆🐱🏆</div>
+        <div class="level-trans-title" style="color:var(--orange)">Você ajudou todos os gatinhos!</div>
+        <div style="font-size:1.1rem;font-weight:700;color:#666;margin:12px 0 24px">Que herói dos gatos!</div>
+        <div style="display:flex;gap:12px">
+          <button class="level-trans-btn" onclick="replayCats()" style="background:var(--orange);box-shadow:0 5px 0 #c04010">🔄 Jogar de novo</button>
+          <button class="level-trans-btn" onclick="goLobby()" style="background:var(--purple);box-shadow:0 5px 0 #5a3da0">🏠 Lobby</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <div class="cats-header">
+      <button class="back-btn" style="margin:0" onclick="goLobby()">← Sair</button>
+      <div class="cats-level-badge" id="cats-level-badge">Nível 1</div>
+      <div class="cats-score-pill" id="cats-score-pill">⭐ 0</div>
+    </div>
+
+    <!-- Cat stage -->
+    <div class="cat-stage">
+      <div class="cat-scene" id="cat-scene">
+        <!-- background decoration -->
+        <div class="scene-bg" id="scene-bg"></div>
+        <!-- cat SVG drawn by CSS/HTML -->
+        <div class="cat-character" id="cat-char">
+          <div class="cat-body-wrap" id="cat-body-wrap">
+            <!-- cat built from divs -->
+            <div class="cat-head" id="cat-head">
+              <div class="cat-ear left" id="cat-ear-l"></div>
+              <div class="cat-ear right" id="cat-ear-r"></div>
+              <div class="cat-face">
+                <div class="cat-eye left" id="cat-eye-l"><div class="cat-pupil"></div></div>
+                <div class="cat-eye right" id="cat-eye-r"><div class="cat-pupil"></div></div>
+                <div class="cat-nose"></div>
+                <div class="cat-mouth"></div>
+                <div class="whisker-group left">
+                  <div class="whisker"></div><div class="whisker"></div><div class="whisker"></div>
+                </div>
+                <div class="whisker-group right">
+                  <div class="whisker"></div><div class="whisker"></div><div class="whisker"></div>
+                </div>
+              </div>
+            </div>
+            <div class="cat-body" id="cat-body-div">
+              <div class="cat-paw left"></div>
+              <div class="cat-paw right"></div>
+              <div class="cat-belly"></div>
+            </div>
+            <div class="cat-tail" id="cat-tail"></div>
+          </div>
+          <!-- speech bubble -->
+          <div class="speech-bubble" id="speech-bubble">
+            <span id="speech-text">Miau! Me ajude!</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Question area -->
+    <div class="cats-question-area" id="cats-question-area">
+      <!-- mini progress -->
+      <div class="cats-mini-prog">
+        <div class="cats-prog-dots" id="cats-prog-dots"></div>
+        <div class="cats-q-label" id="cats-q-label">Conta 1 de 5</div>
+      </div>
+      <div class="cats-math-display">
+        <span class="cats-math-num" id="cq-a">?</span>
+        <span class="cats-math-op" id="cq-op">+</span>
+        <span class="cats-math-num" id="cq-b">?</span>
+        <span class="cats-math-eq">=</span>
+        <span class="cats-math-q">?</span>
+      </div>
+      <div class="cats-choices" id="cats-choices"></div>
+      <div class="cats-feedback" id="cats-feedback"></div>
+    </div>
+
+  </div>
+</div>
+
+<style>
+/* ======= CAT GAME STYLES ======= */
+.cats-game-wrap {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  z-index: 1;
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 16px 16px 30px;
+}
+
+.cats-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 16px;
+}
+.cats-level-badge {
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.3rem;
+  background: #FF6B9D; color: white;
+  border-radius: 16px; padding: 6px 18px;
+  box-shadow: 0 4px 0 #c0396e;
+}
+.cats-score-pill {
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.2rem;
+  background: var(--yellow); color: #333;
+  border-radius: 16px; padding: 6px 16px;
+  box-shadow: 0 4px 0 #c0a020;
+}
+
+/* CAT STAGE */
+.cat-stage {
+  flex-shrink: 0;
+  margin-bottom: 18px;
+}
+.cat-scene {
+  border-radius: 28px;
+  padding: 20px 20px 0;
+  min-height: 200px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transition: background 0.8s ease;
+}
+.scene-bg {
+  position: absolute; inset: 0;
+  transition: background 0.8s ease;
+}
+/* scene themes per cat level */
+.scene-theme-0 { background: linear-gradient(180deg,#a8edea,#fed6e3); }
+.scene-theme-1 { background: linear-gradient(180deg,#ffd89b,#19547b); }
+.scene-theme-2 { background: linear-gradient(180deg,#c3f0ca,#f5f7fa); }
+.scene-theme-3 { background: linear-gradient(180deg,#e0c3fc,#8ec5fc); }
+.scene-theme-4 { background: linear-gradient(180deg,#fbc2eb,#a18cd1); }
+.scene-theme-5 { background: linear-gradient(180deg,#fddb92,#d1fdff); }
+.scene-theme-6 { background: linear-gradient(180deg,#a1c4fd,#c2e9fb); }
+.scene-theme-7 { background: linear-gradient(180deg,#fd746c,#ff9068); }
+
+/* THE CAT CHARACTER */
+.cat-character {
+  position: relative; z-index: 2;
+  display: flex; flex-direction: column; align-items: center;
+  margin-bottom: -4px;
+  animation: catIdle 3s ease-in-out infinite;
+}
+@keyframes catIdle {
+  0%,100%{transform:translateY(0);}
+  50%{transform:translateY(-6px);}
+}
+.cat-body-wrap { position: relative; display: flex; flex-direction: column; align-items: center; }
+
+/* HEAD */
+.cat-head {
+  width: 100px; height: 90px;
+  border-radius: 50% 50% 46% 46%;
+  position: relative;
+  transition: background 0.5s;
+}
+.cat-ear {
+  position: absolute; top: -22px;
+  width: 0; height: 0;
+  border-left: 18px solid transparent;
+  border-right: 18px solid transparent;
+  border-bottom: 30px solid var(--cat-color, #f4a261);
+  transition: border-bottom-color 0.5s;
+}
+.cat-ear::after {
+  content:''; position:absolute; top:6px; left:-10px;
+  width:0; height:0;
+  border-left:10px solid transparent;
+  border-right:10px solid transparent;
+  border-bottom:18px solid #ffccaa;
+}
+.cat-ear.left { left: 12px; transform: rotate(-10deg); }
+.cat-ear.right { right: 12px; transform: rotate(10deg); }
+
+.cat-face { position: absolute; inset: 0; }
+
+.cat-eye {
+  position: absolute; top: 30px;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: white;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+.cat-eye.left  { left: 16px; }
+.cat-eye.right { right: 16px; }
+.cat-pupil {
+  width: 12px; height: 16px;
+  background: #222;
+  border-radius: 50%;
+  transition: all 0.3s;
+}
+
+.cat-nose {
+  position: absolute; top: 54px; left: 50%; transform: translateX(-50%);
+  width: 0; height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 8px solid #e07090;
+}
+.cat-mouth {
+  position: absolute; top: 60px; left: 50%; transform: translateX(-50%);
+  width: 18px; height: 8px;
+  border-bottom: 3px solid #c05070;
+  border-left: 3px solid #c05070;
+  border-right: 3px solid #c05070;
+  border-radius: 0 0 10px 10px;
+}
+
+.whisker-group {
+  position: absolute; top: 50px;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.whisker-group.left  { left: -16px; align-items: flex-end; }
+.whisker-group.right { right: -16px; align-items: flex-start; }
+.whisker {
+  width: 30px; height: 2px;
+  background: rgba(0,0,0,0.2);
+  border-radius: 2px;
+}
+
+/* BODY */
+.cat-body-div {
+  width: 86px; height: 70px;
+  border-radius: 40%;
+  margin-top: -10px;
+  position: relative;
+  transition: background 0.5s;
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.cat-belly {
+  width: 50px; height: 40px;
+  background: rgba(255,255,255,0.4);
+  border-radius: 50%;
+  margin-bottom: 6px;
+}
+.cat-paw {
+  position: absolute; bottom: 0;
+  width: 22px; height: 14px;
+  border-radius: 50%;
+  transition: background 0.5s;
+}
+.cat-paw.left  { left: 4px; }
+.cat-paw.right { right: 4px; }
+
+/* TAIL */
+.cat-tail {
+  position: absolute; right: -32px; bottom: 10px;
+  width: 60px; height: 20px;
+  border-radius: 0 50% 50% 0;
+  border: 8px solid var(--cat-color, #f4a261);
+  border-left: none;
+  transition: border-color 0.5s;
+  animation: tailWag 2s ease-in-out infinite;
+}
+@keyframes tailWag {
+  0%,100%{transform:rotate(0deg); transform-origin: left center;}
+  40%{transform:rotate(20deg); transform-origin: left center;}
+  70%{transform:rotate(-10deg); transform-origin: left center;}
+}
+
+/* SPEECH BUBBLE */
+.speech-bubble {
+  position: absolute; top: -60px; left: 50%; transform: translateX(-50%);
+  background: white;
+  border-radius: 18px;
+  padding: 10px 18px;
+  border: 3px solid #FF6B9D;
+  font-family: 'Fredoka One', cursive;
+  font-size: 1rem;
+  color: #555;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+  z-index: 10;
+  animation: bubblePop 0.3s ease;
+}
+.speech-bubble::after {
+  content: '';
+  position: absolute; bottom: -14px; left: 50%; transform: translateX(-50%);
+  width: 0; height: 0;
+  border-left: 10px solid transparent;
+  border-right: 10px solid transparent;
+  border-top: 14px solid white;
+}
+.speech-bubble::before {
+  content: '';
+  position: absolute; bottom: -18px; left: 50%; transform: translateX(-50%);
+  width: 0; height: 0;
+  border-left: 12px solid transparent;
+  border-right: 12px solid transparent;
+  border-top: 16px solid #FF6B9D;
+}
+@keyframes bubblePop { from{transform:translateX(-50%) scale(0.5);opacity:0;} to{transform:translateX(-50%) scale(1);opacity:1;} }
+
+/* QUESTION AREA */
+.cats-question-area {
+  background: white;
+  border-radius: 28px;
+  padding: 24px;
+  border: 4px solid #FF6B9D;
+  box-shadow: 0 8px 0 #FF6B9D;
+  flex: 1;
+}
+
+.cats-mini-prog { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+.cats-prog-dots { display:flex; gap:8px; }
+.prog-dot {
+  width: 14px; height: 14px; border-radius: 50%;
+  background: #e0e0e0;
+  transition: background 0.3s, transform 0.3s;
+}
+.prog-dot.done { background: var(--green); }
+.prog-dot.active { background: #FF6B9D; transform: scale(1.3); }
+.cats-q-label { font-weight:800; color:#aaa; font-size:0.85rem; }
+
+.cats-math-display {
+  display: flex; align-items: center; justify-content: center;
+  gap: 14px; margin-bottom: 20px;
+}
+.cats-math-num { font-family:'Fredoka One',cursive; font-size:3rem; color:var(--orange); }
+.cats-math-op  { font-family:'Fredoka One',cursive; font-size:2.6rem; color:var(--purple); }
+.cats-math-eq  { font-family:'Fredoka One',cursive; font-size:2.6rem; color:#bbb; }
+.cats-math-q   { font-family:'Fredoka One',cursive; font-size:3rem; color:#ddd; }
+
+.cats-choices {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  margin-bottom: 14px;
+}
+.cats-choice-btn {
+  padding: 15px; border-radius: 16px;
+  border: 3px solid #FFD0E8; background: #fff5fa;
+  font-family:'Fredoka One',cursive; font-size:1.5rem;
+  color: #FF6B9D; cursor: pointer; transition: all 0.15s;
+}
+.cats-choice-btn:hover { border-color:#FF6B9D; background:#ffe0f0; transform:scale(1.05); }
+.cats-choice-btn.correct { background:#c8ffe8; border-color:var(--green); color:#008055; }
+.cats-choice-btn.wrong   { background:#ffe0e0; border-color:var(--red); color:var(--red); }
+
+.cats-feedback {
+  font-family:'Fredoka One',cursive; font-size:1.2rem;
+  text-align:center; min-height:36px;
+}
+
+/* LEVEL TRANSITION */
+.level-transition {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(0,0,0,0.55);
+  display: flex; align-items: center; justify-content: center;
+  backdrop-filter: blur(4px);
+  animation: fadeInBg 0.3s ease;
+}
+@keyframes fadeInBg { from{opacity:0} to{opacity:1} }
+.level-trans-box {
+  background: white;
+  border-radius: 32px;
+  padding: 40px 36px;
+  text-align: center;
+  border: 5px solid var(--yellow);
+  box-shadow: 0 10px 0 var(--yellow), 0 40px 60px rgba(0,0,0,0.3);
+  animation: slideUp 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  max-width: 380px; width: 90%;
+}
+@keyframes slideUp { from{transform:translateY(60px) scale(0.8);opacity:0;} to{transform:translateY(0) scale(1);opacity:1;} }
+.victory-box { border-color: var(--orange); box-shadow: 0 10px 0 var(--orange), 0 40px 60px rgba(0,0,0,0.3); }
+.level-trans-cat { font-size: 5rem; margin-bottom: 12px; animation: bounceIn 0.5s ease; }
+.level-trans-title { font-family:'Fredoka One',cursive; font-size:2rem; color:var(--purple); margin-bottom:8px; }
+.level-trans-msg { font-weight:700; color:#888; margin-bottom:24px; font-size:1rem; }
+.level-trans-btn {
+  display: inline-block;
+  padding: 14px 28px; border-radius: 18px; border: none;
+  background: var(--green); color: white;
+  font-family:'Fredoka One',cursive; font-size:1.3rem;
+  cursor: pointer; box-shadow: 0 5px 0 #04a077;
+  transition: all 0.15s;
+}
+.level-trans-btn:hover { transform:translateY(-3px); box-shadow:0 8px 0 #04a077; }
+
+/* CAT SHAKE ANIMATION */
+@keyframes catShake { 0%,100%{transform:translateX(0);} 20%{transform:translateX(-8px);} 40%{transform:translateX(8px);} 60%{transform:translateX(-5px);} 80%{transform:translateX(5px);} }
+@keyframes catHappy { 0%,100%{transform:scale(1) rotate(0);} 30%{transform:scale(1.1) rotate(-5deg);} 60%{transform:scale(1.1) rotate(5deg);} }
+.cat-shake { animation: catShake 0.4s ease !important; }
+.cat-happy { animation: catHappy 0.5s ease !important; }
+
+@media(max-width:480px){
+  .cats-math-num{font-size:2.2rem;} .cats-math-op{font-size:2rem;}
+  .cat-head{width:80px;height:72px;} .cat-body-div{width:70px;height:58px;}
+}
+</style>
+<div id="screen-result" class="screen">
+  <div class="result-container">
+    <div class="result-box">
+      <span class="result-emoji" id="res-emoji">🏆</span>
+      <div class="result-title" id="res-title">Parabéns!</div>
+      <div class="score-big" id="res-score">8/10</div>
+      <div class="stars-row" id="res-stars">⭐⭐⭐</div>
+      <div class="result-msg" id="res-msg">Você foi incrível!</div>
+      <div class="result-btns">
+        <button class="big-btn orange" onclick="replayGame()">🔄 Jogar de Novo</button>
+        <button class="big-btn purple" onclick="goLobby()">🏠 Lobby</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ================================================================
+// CONFIGURAÇÕES POR SÉRIE
+// ================================================================
+const GRADES = {
+  1: {
+    label: '1º Ano', icon: '🐣',
+    math: { maxA: 10, maxB: 10, allowMult: false, allowDiv: false, spread: 4 },
+    story: { maxNum: 10, pool: 'easy', spread: 3, desc: 'Histórias fáceis com números pequenos 🎈' },
+    mathDesc: 'Números de 1 a 20, contas simples 🎈'
+  },
+  2: {
+    label: '2º Ano', icon: '🐥',
+    math: { maxA: 30, maxB: 20, allowMult: false, allowDiv: false, spread: 6 },
+    story: { maxNum: 20, pool: 'easy', spread: 4, desc: 'Somar e subtrair em historinhas 😊' },
+    mathDesc: 'Números até 50, adição e subtração 😊'
+  },
+  3: {
+    label: '3º Ano', icon: '🐤',
+    math: { maxA: 50, maxB: 10, allowMult: true, allowDiv: true, spread: 10 },
+    story: { maxNum: 50, pool: 'medium', spread: 8, desc: 'Multiplicar e dividir em histórias 🤔' },
+    mathDesc: 'Inclui multiplicação e divisão até 10×10! 🤔'
+  },
+  4: {
+    label: '4º Ano', icon: '🦅',
+    math: { maxA: 200, maxB: 15, allowMult: true, allowDiv: true, spread: 20 },
+    story: { maxNum: 100, pool: 'medium', spread: 15, desc: 'Problemas mais elaborados 🔥' },
+    mathDesc: 'Números maiores e operações variadas 🔥'
+  },
+  5: {
+    label: '5º Ano', icon: '🚀',
+    math: { maxA: 500, maxB: 20, allowMult: true, allowDiv: true, spread: 40 },
+    story: { maxNum: 200, pool: 'hard', spread: 25, desc: 'Desafios complexos de múltiplas etapas 🚀' },
+    mathDesc: 'Números grandes, desafios avançados 🚀'
+  }
+};
+
+// ================================================================
+// STATE
+// ================================================================
+let currentGrade = 1;
+let qty = 10;
+let storyQty = 8;
+let selectedOps = ['+'];
+let questions = [];
+let currentQ = 0;
+let score = 0;
+let answered = false;
+let lastSetup = null;
+let currentGameType = 'math';
+
+// ================================================================
+// NAVEGAÇÃO
+// ================================================================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function goGradeSelect() { showScreen('screen-grade'); }
+function goLobby() { showScreen('screen-lobby'); }
+
+function selectGrade(g) {
+  currentGrade = g;
+  const cfg = GRADES[g];
+
+  document.getElementById('lobby-grade-icon').textContent = cfg.icon;
+  document.getElementById('lobby-grade-label').textContent = cfg.label;
+
+  document.getElementById('math-setup-icon').textContent = cfg.icon;
+  document.getElementById('math-setup-grade').textContent = cfg.label;
+  document.getElementById('math-setup-desc').textContent = cfg.mathDesc;
+
+  document.getElementById('story-setup-icon').textContent = cfg.icon;
+  document.getElementById('story-setup-grade').textContent = cfg.label;
+  document.getElementById('story-setup-desc').textContent = cfg.story.desc;
+
+  // Lock/unlock mult & div based on grade
+  const mult = document.getElementById('op-mult');
+  const div  = document.getElementById('op-div');
+  if (cfg.math.allowMult) { mult.classList.remove('locked'); }
+  else { mult.classList.add('locked'); mult.classList.remove('selected'); }
+  if (cfg.math.allowDiv) { div.classList.remove('locked'); }
+  else { div.classList.add('locked'); div.classList.remove('selected'); }
+
+  // Reset ops
+  selectedOps = ['+'];
+  document.querySelectorAll('.op-btn').forEach(b => b.classList.remove('selected'));
+  document.querySelector('.op-btn[data-op="+"]').classList.add('selected');
+
+  showScreen('screen-lobby');
+}
+
+function openSetup(type) {
+  currentGameType = type;
+  showScreen(type === 'math' ? 'screen-math-setup' : 'screen-story-setup');
+}
+
+// ================================================================
+// CONTROLS
+// ================================================================
+function changeQty(delta, id) {
+  const el = document.getElementById(id);
+  let val = parseInt(el.textContent);
+  val = Math.max(3, Math.min(30, val + delta));
+  el.textContent = val;
+  if (id === 'qty-display') qty = val;
+  else storyQty = val;
+}
+
+function toggleOp(btn) {
+  if (btn.classList.contains('locked')) return;
+  const op = btn.dataset.op;
+  btn.classList.toggle('selected');
+  if (btn.classList.contains('selected')) {
+    if (!selectedOps.includes(op)) selectedOps.push(op);
+  } else {
+    selectedOps = selectedOps.filter(o => o !== op);
+  }
+}
+
+// ================================================================
+// HELPERS
+// ================================================================
+function rnd(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+function generateChoices(correct, spread) {
+  const s = new Set([correct]);
+  let attempts = 0;
+  while (s.size < 4 && attempts < 200) {
+    attempts++;
+    let w = correct + rnd(-spread, spread);
+    if (w !== correct && w >= 0) s.add(w);
+  }
+  while (s.size < 4) { s.add(correct + s.size * 2 + 1); }
+  return shuffle([...s]);
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// ================================================================
+// GERAÇÃO DE QUESTÃO MATEMÁTICA
+// ================================================================
+function startMathGame() {
+  if (selectedOps.length === 0) { alert('Escolha pelo menos uma operação! 😊'); return; }
+  lastSetup = { type: 'math' };
+  questions = [];
+  for (let i = 0; i < qty; i++) questions.push(generateMathQ());
+  launchGame();
+}
+
+function generateMathQ() {
+  const cfg = GRADES[currentGrade].math;
+  const op = selectedOps[Math.floor(Math.random() * selectedOps.length)];
+  let a, b, answer, opLabel;
+
+  switch (op) {
+    case '+':
+      a = rnd(1, cfg.maxA); b = rnd(1, cfg.maxB);
+      answer = a + b; opLabel = '+'; break;
+    case '-':
+      a = rnd(cfg.maxB + 1, cfg.maxA + cfg.maxB); b = rnd(1, cfg.maxB);
+      answer = a - b; opLabel = '−'; break;
+    case '*': {
+      const mMax = currentGrade <= 3 ? 10 : cfg.maxB;
+      a = rnd(2, mMax); b = rnd(2, mMax);
+      answer = a * b; opLabel = '×'; break;
+    }
+    case '/': {
+      const dMax = currentGrade <= 3 ? 10 : cfg.maxB;
+      b = rnd(2, dMax); answer = rnd(2, dMax); a = b * answer;
+      opLabel = '÷'; break;
+    }
+  }
+
+  const choices = generateChoices(answer, cfg.spread);
+  return { type: 'math', a, b, op, opLabel, answer, choices };
+}
+
+// ================================================================
+// HISTÓRIAS POR POOL
+// ================================================================
+const STORY_POOLS = {
+  easy: [
+    (c) => {
+      const name = pick(['Maria','João','Ana','Pedro','Luísa','Bia']);
+      const item = pick(['maçãs','balas','bolinhas','figurinhas','estrelinhas','biscoitos']);
+      const had = rnd(2, c.maxNum); const gave = rnd(1, had - 1);
+      return { text: `${name} tinha ${had} ${item} e deu ${gave} para um amigo. Com quantas ficou?`, answer: had - gave };
+    },
+    (c) => {
+      const name = pick(['Leo','Nina','Tom','Mel','Cris']);
+      const item = pick(['lápis','borrachas','adesivos','balas']);
+      const a = rnd(1, Math.max(2, Math.floor(c.maxNum/2))); const b = rnd(1, Math.max(2, Math.floor(c.maxNum/2)));
+      return { text: `${name} tinha ${a} ${item} e ganhou mais ${b} de presente. Quantos tem agora?`, answer: a + b };
+    },
+    (c) => {
+      const animal = pick(['passarinhos','gatinhos','coelhos','patos']);
+      const a = rnd(2, c.maxNum); const b = rnd(1, Math.max(1, c.maxNum - a));
+      return { text: `Havia ${a} ${animal} no jardim. Chegaram mais ${b}. Quantos tem agora?`, answer: a + b };
+    },
+    (c) => {
+      const name = pick(['Gabi','Rafa','Tiago','Sol']);
+      const total = rnd(3, c.maxNum); const lost = rnd(1, total - 1);
+      return { text: `${name} tinha ${total} figurinhas e perdeu ${lost}. Quantas sobraram?`, answer: total - lost };
+    },
+    (c) => {
+      const name = pick(['Bia','Luk','Mia','Ben']);
+      const pages = rnd(3, c.maxNum); const read = rnd(1, pages - 1);
+      return { text: `${name} tem um livro de ${pages} páginas e já leu ${read}. Quantas páginas faltam?`, answer: pages - read };
+    },
+  ],
+  medium: [
+    (c) => {
+      const name = pick(['Rosa','Davi','Layla','Cleo','Gus']);
+      const price = rnd(2, Math.min(10, c.maxNum));
+      const qtd = rnd(2, Math.min(10, Math.floor(c.maxNum / price)));
+      return { text: `${name} quer comprar ${qtd} sorvetes. Cada sorvete custa R$${price}. Quanto vai gastar no total?`, answer: price * qtd };
+    },
+    (c) => {
+      const groups = rnd(2, 6); const each = rnd(2, Math.floor(c.maxNum / groups));
+      return { text: `Uma turma tem ${groups} grupos com ${each} alunos cada. Quantos alunos no total?`, answer: groups * each };
+    },
+    (c) => {
+      const name = pick(['Vitor','Sofia','Henrique','Mia']);
+      const groups2 = rnd(2, 5); const each2 = rnd(2, Math.floor(c.maxNum / groups2));
+      const total2 = groups2 * each2;
+      return { text: `${name} tem ${total2} figurinhas e quer dividir igualmente entre ${groups2} amigos. Quantas cada um ganha?`, answer: each2 };
+    },
+    (c) => {
+      const name = pick(['Carla','Bruno','Eli','Fabi']);
+      const money = rnd(10, c.maxNum); const spent = rnd(5, money - 2);
+      return { text: `${name} foi à feira com R$${money} e gastou R$${spent}. Quanto sobrou?`, answer: money - spent };
+    },
+    (c) => {
+      const boxes = rnd(3, 8); const each3 = rnd(2, Math.floor(c.maxNum / boxes));
+      return { text: `Uma padaria tem ${boxes} bandejas com ${each3} pães cada. Quantos pães tem no total?`, answer: boxes * each3 };
+    },
+    (c) => {
+      const a = rnd(3, Math.floor(c.maxNum/3)); const b = rnd(3, Math.floor(c.maxNum/3)); const cv = rnd(3, Math.floor(c.maxNum/3));
+      return { text: `Três crianças coletaram tampinhas: a primeira achou ${a}, a segunda ${b} e a terceira ${cv}. Quantas tampinhas no total?`, answer: a + b + cv };
+    },
+    (c) => {
+      const name = pick(['Hélio','Lara','Nico','Jade']);
+      const had = rnd(5, c.maxNum); const found = rnd(1, 10); const lost = rnd(1, had - 1);
+      return { text: `${name} tinha ${had} figurinhas, achou mais ${found} e depois perdeu ${lost}. Quantas ficaram?`, answer: had + found - lost };
+    },
+  ],
+  hard: [
+    (c) => {
+      const pricePerKg = rnd(3, 15); const kg = rnd(2, 10);
+      const total = pricePerKg * kg; const paid = total + rnd(1, 50);
+      return { text: `Um quilo de arroz custa R$${pricePerKg}. A mãe comprou ${kg} kg e pagou com R$${paid}. Quanto de troco ela recebeu?`, answer: paid - total };
+    },
+    (c) => {
+      const speed = rnd(40, Math.min(100, c.maxNum)); const time = rnd(2, 8);
+      return { text: `Um carro anda ${speed} km por hora. Em ${time} horas, quantos km percorre?`, answer: speed * time };
+    },
+    (c) => {
+      const students = rnd(20, Math.min(80, c.maxNum)); const perBus = rnd(10, 20);
+      const buses = Math.ceil(students / perBus);
+      return { text: `Uma escola tem ${students} alunos para um passeio. Cada ônibus cabe ${perBus} alunos. Quantos ônibus são necessários? (arredonde para cima)`, answer: buses };
+    },
+    (c) => {
+      const total = rnd(50, c.maxNum); const sold = rnd(5, Math.floor(total/2)); const bought = rnd(5, 30);
+      return { text: `Uma fazenda tinha ${total} animais. O fazendeiro vendeu ${sold} e depois comprou mais ${bought}. Quantos animais tem agora?`, answer: total - sold + bought };
+    },
+    (c) => {
+      const days = rnd(5, 14); const perDay = rnd(10, Math.min(50, c.maxNum));
+      return { text: `Uma fábrica produz ${perDay} peças por dia. Em ${days} dias úteis, quantas peças produz no total?`, answer: perDay * days };
+    },
+    (c) => {
+      const parts = rnd(3, 8); const perPart = rnd(5, Math.floor(c.maxNum / parts));
+      const real = perPart * parts;
+      return { text: `Uma herança de R$${real} deve ser dividida igualmente entre ${parts} filhos. Quanto cada filho recebe?`, answer: perPart };
+    },
+    (c) => {
+      const pens = rnd(10, c.maxNum); const price = rnd(2, 8); const discount = rnd(1, Math.floor(pens / 2));
+      return { text: `Uma loja tinha ${pens} canetas a R$${price} cada. Vendeu ${discount} canetas. Quanto recebeu com as vendas?`, answer: discount * price };
+    },
+  ],
+};
+
+function startStoryGame() {
+  lastSetup = { type: 'story' };
+  const cfg = GRADES[currentGrade].story;
+  const pool = STORY_POOLS[cfg.pool];
+  questions = [];
+  const indices = [];
+  for (let i = 0; i < storyQty; i++) {
+    let idx;
+    do { idx = Math.floor(Math.random() * pool.length); }
+    while (indices.slice(-2).includes(idx) && pool.length > 2);
+    indices.push(idx);
+    const q = pool[idx](cfg);
+    q.choices = generateChoices(q.answer, cfg.spread);
+    q.type = 'story';
+    questions.push(q);
+  }
+  launchGame();
+}
+
+// ================================================================
+// GAME LOOP
+// ================================================================
+function launchGame() {
+  currentQ = 0; score = 0; answered = false;
+  showScreen('screen-game');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = questions[currentQ];
+  const total = questions.length;
+  document.getElementById('q-counter').textContent = `Pergunta ${currentQ + 1} de ${total}`;
+  document.getElementById('prog-bar').style.width = (currentQ / total * 100) + '%';
+  document.getElementById('feedback-area').innerHTML = '';
+  document.getElementById('next-btn').style.display = 'none';
+  answered = false;
+
+  const qContent = document.getElementById('q-content');
+
+  if (q.type === 'math') {
+    qContent.innerHTML = `
+      <div class="math-display">
+        <span class="math-num">${q.a}</span>
+        <span class="math-op">${q.opLabel}</span>
+        <span class="math-num">${q.b}</span>
+        <span class="math-eq">=</span>
+        <span class="math-q">?</span>
+      </div>
+      <div class="choices-grid" id="choices"></div>
+    `;
+  } else {
+    qContent.innerHTML = `
+      <div class="question-text">${q.text}</div>
+      <div class="choices-grid" id="choices"></div>
+    `;
+  }
+
+  const grid = document.getElementById('choices');
+  q.choices.forEach(c => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.textContent = c;
+    btn.onclick = () => checkAnswer(c, q.answer);
+    grid.appendChild(btn);
+  });
+}
+
+function checkAnswer(chosen, correct) {
+  if (answered) return;
+  answered = true;
+
+  document.querySelectorAll('.choice-btn').forEach(btn => {
+    btn.onclick = null;
+    const val = Number(btn.textContent);
+    if (val === correct) btn.classList.add('correct');
+    else if (val === chosen) btn.classList.add('wrong');
+  });
+
+  const right = chosen === correct;
+  if (right) score++;
+
+  const praises = ['🎉 Correto! Você é incrível!','✅ Acertou! Arrasou!','🌟 Muito bem! Continue assim!','🔥 Uau! Que espertinho!','💡 Isso aí! Mandou bem!'];
+  document.getElementById('feedback-area').innerHTML =
+    `<div class="feedback-msg ${right ? 'right' : 'wrong'}">${right ? pick(praises) : `❌ Ops! A resposta certa era ${correct}`}</div>`;
+
+  if (currentQ + 1 < questions.length) {
+    document.getElementById('next-btn').style.display = 'block';
+  } else {
+    setTimeout(showResult, 900);
+  }
+}
+
+function nextQuestion() { currentQ++; renderQuestion(); }
+
+// ================================================================
+// RESULTADO
+// ================================================================
+function showResult() {
+  showScreen('screen-result');
+  const total = questions.length;
+  const pct = score / total;
+  const cfg = GRADES[currentGrade];
+  document.getElementById('res-score').textContent = `${score} / ${total}`;
+
+  let emoji, title, msg, stars;
+  if (pct === 1)       { emoji='🏆'; title='Perfeito!';    msg=`Acertou tudo! ${cfg.icon} Gênio do ${cfg.label}!`; stars='⭐⭐⭐'; }
+  else if (pct >= 0.7) { emoji='🎉'; title='Muito bem!';   msg='Você foi super bem! Continue assim!'; stars='⭐⭐'; }
+  else if (pct >= 0.4) { emoji='👍'; title='Bom esforço!'; msg='Continue praticando, você vai melhorar!'; stars='⭐'; }
+  else                  { emoji='💪'; title='Não desista!'; msg='A prática leva à perfeição! Tente de novo!'; stars='🌟'; }
+
+  document.getElementById('res-emoji').textContent = emoji;
+  document.getElementById('res-title').textContent = title;
+  document.getElementById('res-msg').textContent = msg;
+  document.getElementById('res-stars').textContent = stars;
+
+  if (pct >= 0.7) launchConfetti();
+}
+
+function replayGame() {
+  if (!lastSetup) { goLobby(); return; }
+  if (lastSetup.type === 'math') startMathGame();
+  else startStoryGame();
+}
+
+// ================================================================
+// CONFETTI
+// ================================================================
+function launchConfetti() {
+  const colors = ['#FFD93D','#FF6B35','#FF6B9D','#4CC9F0','#06D6A0','#845EC2'];
+  for (let i = 0; i < 70; i++) {
+    setTimeout(() => {
+      const c = document.createElement('div');
+      c.className = 'confetti-piece';
+      c.style.cssText = `left:${Math.random()*100}vw;background:${pick(colors)};animation-duration:${1.5+Math.random()*2}s;animation-delay:${Math.random()*0.5}s;width:${8+Math.random()*10}px;height:${8+Math.random()*10}px;border-radius:${Math.random()>0.5?'50%':'3px'};`;
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 4000);
+    }, i * 35);
+  }
+}
+
+// ================================================================
+// CAT GAME
+// ================================================================
+const CAT_CONFIGS = [
+  { name: 'Bolinha',     color: '#f4a261', bodyColor: '#f4a261', pawColor: '#e07030', sceneTheme: 0, speech: ['Miau! Me ajuda?','Precisso de você! 🐟','Faça a conta!'] },
+  { name: 'Manchinha',   color: '#2d6a4f', bodyColor: '#40916c', pawColor: '#1b4332', sceneTheme: 1, speech: ['Miau miau! 🌿','Eu confio em você!','Vai lá, consegue!'] },
+  { name: 'Branquinha',  color: '#ced4da', bodyColor: '#dee2e6', pawColor: '#adb5bd', sceneTheme: 2, speech: ['Pur-pur-pur... 😺','Você é esperto!','Ajuda a Branquinha!'] },
+  { name: 'Lilinha',     color: '#9d4edd', bodyColor: '#c77dff', pawColor: '#7b2f8a', sceneTheme: 3, speech: ['Miiiau! 💜','Eu acredito em você!','Conta certa, fico feliz!'] },
+  { name: 'Rosinha',     color: '#ff85a1', bodyColor: '#ff85a1', pawColor: '#e05070', sceneTheme: 4, speech: ['Miau! 🌸','Você consegue!','Que gatinha sortuda!'] },
+  { name: 'Laranjinha',  color: '#fb8500', bodyColor: '#ffb703', pawColor: '#d06000', sceneTheme: 5, speech: ['Miau! 🍊','Não me decepcione!','Conta = atum pra mim!'] },
+  { name: 'Azulinho',    color: '#4895ef', bodyColor: '#4cc9f0', pawColor: '#2a70bf', sceneTheme: 6, speech: ['Blub? Miau! 💙','Olha lá, conta errada não!','Miau por você!'] },
+  { name: 'Vermelhinha', color: '#e63946', bodyColor: '#ff6b6b', pawColor: '#b02030', sceneTheme: 7, speech: ['MIAU! 🔥','Fogo! Vai logo!','Certo! Boa demais!'] },
+];
+
+let catSelectedOp = '+';
+let catsPerLevel = 5;
+let catCurrentLevel = 0;
+let catCurrentQ = 0;
+let catQuestions = [];
+let catTotalScore = 0;
+let catAnswered = false;
+let catTotalLevels = 5;
+
+function toggleCatOp(btn) {
+  if (btn.classList.contains('locked')) return;
+  document.querySelectorAll('.cats-op').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  catSelectedOp = btn.dataset.op;
+}
+
+function startCatsGame() {
+  if (!catSelectedOp) { alert('Escolha um tipo de conta! 🐱'); return; }
+  catsPerLevel = parseInt(document.getElementById('cats-qty-display').textContent);
+  catCurrentLevel = 0;
+  catTotalScore = 0;
+  catTotalLevels = Math.min(CAT_CONFIGS.length, currentGrade + 3);
+  lastSetup = { type: 'cats' };
+  showScreen('screen-cats');
+  initCatLevel();
+}
+
+function initCatLevel() {
+  const cat = CAT_CONFIGS[catCurrentLevel % CAT_CONFIGS.length];
+  catCurrentQ = 0;
+  catAnswered = false;
+  catQuestions = [];
+  const cfg = GRADES[currentGrade].math;
+  for (let i = 0; i < catsPerLevel; i++) {
+    catQuestions.push(generateCatQ(catSelectedOp, cfg, catCurrentLevel));
+  }
+  applyCatColors(cat);
+  updateCatScene(cat);
+  updateCatSpeech(cat, pick(cat.speech));
+  document.getElementById('cats-level-badge').textContent = `Nível ${catCurrentLevel + 1} — ${cat.name}`;
+  document.getElementById('cats-score-pill').textContent = `⭐ ${catTotalScore}`;
+  renderCatQuestion();
+}
+
+function generateCatQ(op, cfg, level) {
+  const bonus = level * 5;
+  let a, b, answer, opLabel;
+  switch (op) {
+    case '+': a = rnd(1, cfg.maxA + bonus); b = rnd(1, cfg.maxB + bonus); answer = a + b; opLabel = '+'; break;
+    case '-': a = rnd(cfg.maxB + 1 + bonus, cfg.maxA + cfg.maxB + bonus); b = rnd(1, cfg.maxB + bonus); answer = a - b; opLabel = '−'; break;
+    case '*': { const mMax = Math.min(12 + level, currentGrade <= 3 ? 10 : 15); a = rnd(2, mMax); b = rnd(2, mMax); answer = a * b; opLabel = '×'; break; }
+    case '/': { const dMax = Math.min(10 + level, currentGrade <= 3 ? 10 : 20); b = rnd(2, dMax); answer = rnd(2, dMax); a = b * answer; opLabel = '÷'; break; }
+  }
+  return { a, b, opLabel, answer, choices: generateChoices(answer, cfg.spread + level * 3) };
+}
+
+function applyCatColors(cat) {
+  document.getElementById('cat-head').style.background = cat.color;
+  document.getElementById('cat-body-div').style.background = cat.bodyColor;
+  document.getElementById('cat-tail').style.borderColor = cat.color;
+  document.getElementById('cat-ear-l').style.borderBottomColor = cat.color;
+  document.getElementById('cat-ear-r').style.borderBottomColor = cat.color;
+  document.querySelectorAll('.cat-paw').forEach(p => p.style.background = cat.pawColor);
+}
+
+function updateCatScene(cat) {
+  const scene = document.getElementById('cat-scene');
+  for (let i = 0; i < 8; i++) scene.classList.remove(`scene-theme-${i}`);
+  scene.classList.add(`scene-theme-${cat.sceneTheme}`);
+}
+
+function updateCatSpeech(cat, text) {
+  const bubble = document.getElementById('speech-bubble');
+  document.getElementById('speech-text').textContent = text;
+  bubble.style.animation = 'none';
+  bubble.offsetHeight;
+  bubble.style.animation = 'bubblePop 0.3s ease';
+}
+
+function renderCatQuestion() {
+  const q = catQuestions[catCurrentQ];
+  catAnswered = false;
+  document.getElementById('cats-q-label').textContent = `Conta ${catCurrentQ + 1} de ${catsPerLevel}`;
+
+  const dotsEl = document.getElementById('cats-prog-dots');
+  dotsEl.innerHTML = '';
+  for (let i = 0; i < catsPerLevel; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'prog-dot' + (i < catCurrentQ ? ' done' : i === catCurrentQ ? ' active' : '');
+    dotsEl.appendChild(dot);
+  }
+
+  document.getElementById('cq-a').textContent = q.a;
+  document.getElementById('cq-op').textContent = q.opLabel;
+  document.getElementById('cq-b').textContent = q.b;
+
+  const grid = document.getElementById('cats-choices');
+  grid.innerHTML = '';
+  q.choices.forEach(c => {
+    const btn = document.createElement('button');
+    btn.className = 'cats-choice-btn';
+    btn.textContent = c;
+    btn.onclick = () => checkCatAnswer(c, q.answer);
+    grid.appendChild(btn);
+  });
+
+  document.getElementById('cats-feedback').textContent = '';
+  const cat = CAT_CONFIGS[catCurrentLevel % CAT_CONFIGS.length];
+  updateCatSpeech(cat, pick(['Quanto dá?','Me ajuda!','Calcula aí!','Você sabe! 🐾','Pensar... difícil!']));
+}
+
+function checkCatAnswer(chosen, correct) {
+  if (catAnswered) return;
+  catAnswered = true;
+  const right = chosen === correct;
+  if (right) catTotalScore++;
+
+  document.querySelectorAll('.cats-choice-btn').forEach(btn => {
+    btn.onclick = null;
+    if (Number(btn.textContent) === correct) btn.classList.add('correct');
+    else if (Number(btn.textContent) === chosen) btn.classList.add('wrong');
+  });
+
+  const fb = document.getElementById('cats-feedback');
+  const catEl = document.getElementById('cat-body-wrap');
+  const cat = CAT_CONFIGS[catCurrentLevel % CAT_CONFIGS.length];
+
+  if (right) {
+    fb.innerHTML = `<span style="color:#008055">${pick(['✅ Arrasou!','🎉 Certíssimo!','🐟 Ganhei atum!','💚 Perfeito!'])}</span>`;
+    catEl.classList.remove('cat-shake'); catEl.classList.add('cat-happy');
+    updateCatSpeech(cat, pick(['Miau! 💚','Boa! Valeu!','Feliz demais! 🐟','Que craque!']));
+    setTimeout(() => catEl.classList.remove('cat-happy'), 600);
+  } else {
+    fb.innerHTML = `<span style="color:#e63946">❌ Era ${correct}! Mas tudo bem...</span>`;
+    catEl.classList.remove('cat-happy'); catEl.classList.add('cat-shake');
+    updateCatSpeech(cat, pick(['Miau... 😿','Errou... tá bom.','Não vale errar!','Miau triste 😿']));
+    setTimeout(() => catEl.classList.remove('cat-shake'), 500);
+  }
+
+  document.getElementById('cats-score-pill').textContent = `⭐ ${catTotalScore}`;
+
+  setTimeout(() => {
+    catCurrentQ++;
+    if (catCurrentQ < catsPerLevel) renderCatQuestion();
+    else showCatLevelComplete();
+  }, 1100);
+}
+
+function showCatLevelComplete() {
+  catCurrentLevel++;
+  if (catCurrentLevel >= catTotalLevels) {
+    document.getElementById('cats-victory').style.display = 'flex';
+    launchConfetti();
+    return;
+  }
+  const nextCat = CAT_CONFIGS[catCurrentLevel % CAT_CONFIGS.length];
+  const catEmojis = ['🐱','🐈','😺','😸','😻','🐾','🙀','😹'];
+  document.getElementById('trans-cat').textContent = catEmojis[catCurrentLevel % catEmojis.length];
+  document.getElementById('trans-title').textContent = `Nível ${catCurrentLevel} completo! 🎉`;
+  document.getElementById('trans-msg').textContent = `O gatinho ${nextCat.name} precisa de você agora!`;
+  document.getElementById('level-transition').style.display = 'flex';
+}
+
+function startNextCatLevel() {
+  document.getElementById('level-transition').style.display = 'none';
+  initCatLevel();
+}
+
+function replayCats() {
+  document.getElementById('cats-victory').style.display = 'none';
+  catCurrentLevel = 0; catTotalScore = 0;
+  showScreen('screen-cats');
+  initCatLevel();
+}
+
+// ---- Patch openSetup & selectGrade to support cats ----
+window.openSetup = function(type) {
+  currentGameType = type;
+  if (type === 'math')       showScreen('screen-math-setup');
+  else if (type === 'story') showScreen('screen-story-setup');
+  else                       showScreen('screen-cats-setup');
+};
+
+window.replayGame = function() {
+  if (!lastSetup) { goLobby(); return; }
+  if (lastSetup.type === 'math') startMathGame();
+  else if (lastSetup.type === 'story') startStoryGame();
+  else replayCats();
+};
+
+// Override selectGrade to also handle cats grade info + op locks
+window.selectGrade = function(g) {
+  currentGrade = g;
+  const cfg = GRADES[g];
+  document.getElementById('lobby-grade-icon').textContent = cfg.icon;
+  document.getElementById('lobby-grade-label').textContent = cfg.label;
+  document.getElementById('math-setup-icon').textContent = cfg.icon;
+  document.getElementById('math-setup-grade').textContent = cfg.label;
+  document.getElementById('math-setup-desc').textContent = cfg.mathDesc;
+  document.getElementById('story-setup-icon').textContent = cfg.icon;
+  document.getElementById('story-setup-grade').textContent = cfg.label;
+  document.getElementById('story-setup-desc').textContent = cfg.story.desc;
+  document.getElementById('cats-setup-icon').textContent = cfg.icon;
+  document.getElementById('cats-setup-grade').textContent = cfg.label;
+  document.getElementById('cats-setup-desc').textContent = `Ajude gatinhos com ${cfg.mathDesc.toLowerCase()} 🐱`;
+
+  // math locks
+  const mult = document.getElementById('op-mult');
+  const div  = document.getElementById('op-div');
+  if (cfg.math.allowMult) mult.classList.remove('locked'); else { mult.classList.add('locked'); mult.classList.remove('selected'); }
+  if (cfg.math.allowDiv)  div.classList.remove('locked');  else { div.classList.add('locked');  div.classList.remove('selected'); }
+
+  // cats locks
+  const cMult = document.getElementById('cats-op-mult');
+  const cDiv  = document.getElementById('cats-op-div');
+  if (cfg.math.allowMult) cMult.classList.remove('locked'); else { cMult.classList.add('locked'); if (catSelectedOp==='*') catSelectedOp='+'; }
+  if (cfg.math.allowDiv)  cDiv.classList.remove('locked');  else { cDiv.classList.add('locked');  if (catSelectedOp==='/') catSelectedOp='+'; }
+
+  // Reset op selections
+  selectedOps = ['+'];
+  document.querySelectorAll('.op-btn:not(.cats-op)').forEach(b => b.classList.remove('selected'));
+  document.querySelector('.op-btn[data-op="+"]').classList.add('selected');
+  catSelectedOp = '+';
+  document.querySelectorAll('.cats-op').forEach(b => b.classList.remove('selected'));
+  document.querySelector('.cats-op[data-op="+"]').classList.add('selected');
+
+  showScreen('screen-lobby');
+};
+
+// Init default selections
+document.querySelector('.op-btn[data-op="+"]').classList.add('selected');
+document.querySelector('.cats-op[data-op="+"]').classList.add('selected');
+</script>
+</body>
+</html>
